@@ -17,6 +17,7 @@ import { useProfile } from "./useProfile";
 export function Profile() {
   const {
     profile,
+    profilePhoto,
     profilePhotoPreview,
     getRootProps,
     getInputProps,
@@ -91,17 +92,23 @@ export function Profile() {
                   <UserRound className="size-8" />
                 )}
               </div>
-              <div
-                {...getRootProps({
-                  className: `flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-5 py-4 text-center transition-colors hover:cursor-pointer ${isDragActive ? "border-primary bg-primary/5" : "bg-muted/20 hover:bg-muted/40"}`,
-                })}
-              >
-                <input {...getInputProps()} />
-                <ImagePlus className="size-5 text-muted-foreground" />
-                <p className="text-sm font-medium">
-                  {isDragActive ? "Solte a imagem aqui" : "Clique para escolher ou arraste uma imagem"}
-                </p>
-                <p className="text-xs text-muted-foreground">PNG, JPG ou outro formato de imagem · até 5 MB</p>
+              <div className="flex w-full flex-col items-stretch gap-3">
+                <div
+                  {...getRootProps({
+                    className: `flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-5 py-4 text-center transition-colors hover:cursor-pointer ${isDragActive ? "border-primary bg-primary/5" : "bg-muted/20 hover:bg-muted/40"}`,
+                  })}
+                >
+                  <input {...getInputProps()} />
+                  <ImagePlus className="size-5 text-muted-foreground" />
+                  <p className="text-sm font-medium">
+                    {isDragActive ? "Solte a imagem aqui" : "Clique para escolher ou arraste uma imagem"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">PNG, JPG ou outro formato de imagem · até 5 MB</p>
+                </div>
+                <Button type="button" disabled={!profilePhoto} className="self-end hover:cursor-pointer">
+                  <Save className="size-4" />
+                  Salvar foto
+                </Button>
               </div>
             </CardContent>
           </Card>
