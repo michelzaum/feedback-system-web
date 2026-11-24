@@ -11,12 +11,16 @@ import {
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowRight, KeyRound, Loader2, Save, Trash2, TriangleAlert, UserRound } from "lucide-react";
+import { ArrowRight, ImagePlus, KeyRound, Loader2, Save, Trash2, TriangleAlert, UserRound } from "lucide-react";
 import { useProfile } from "./useProfile";
 
 export function Profile() {
   const {
     profile,
+    profilePhotoPreview,
+    getRootProps,
+    getInputProps,
+    isDragActive,
     isLoading,
     isSavingName,
     isSavingPassword,
@@ -74,6 +78,34 @@ export function Profile() {
         </Card>
       ) : (
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+          <Card>
+            <CardHeader className="border-b bg-muted/20">
+              <CardTitle className="text-base">Foto do perfil</CardTitle>
+              <CardDescription>Escolha uma imagem para identificar sua conta.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center">
+              <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-muted-foreground">
+                {profilePhotoPreview ? (
+                  <img src={profilePhotoPreview} alt="Prévia da foto do perfil" className="size-full object-cover" />
+                ) : (
+                  <UserRound className="size-8" />
+                )}
+              </div>
+              <div
+                {...getRootProps({
+                  className: `flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-5 py-4 text-center transition-colors hover:cursor-pointer ${isDragActive ? "border-primary bg-primary/5" : "bg-muted/20 hover:bg-muted/40"}`,
+                })}
+              >
+                <input {...getInputProps()} />
+                <ImagePlus className="size-5 text-muted-foreground" />
+                <p className="text-sm font-medium">
+                  {isDragActive ? "Solte a imagem aqui" : "Clique para escolher ou arraste uma imagem"}
+                </p>
+                <p className="text-xs text-muted-foreground">PNG, JPG ou outro formato de imagem · até 5 MB</p>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader className="border-b bg-muted/20">
               <CardTitle className="text-base">Informações pessoais</CardTitle>

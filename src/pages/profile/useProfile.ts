@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { useDropzone } from "react-dropzone";
 
 import { useAuthStore } from "@/store/auth";
 import { me } from "@/api/sign-in";
@@ -22,6 +23,35 @@ export function useProfile() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpenState] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteAccountError, setDeleteAccountError] = useState<DeleteAccountError | null>(null);
+  const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null);
+
+  const onDrop = (files: File[]) => {
+    const file = files[0] ?? null;
+
+    setProfilePhoto(file);
+    setProfilePhotoPreview((currentPreview) => {
+      if (currentPreview) {
+        URL.revokeObjectURL(currentPreview);
+      }
+
+      return file ? URL.createObjectURL(file) : null;
+    });
+  };
+
+  useEffect(() => () => {
+    if (profilePhotoPreview) {
+      URL.revokeObjectURL(profilePhotoPreview);
+    }
+  }, [profilePhotoPreview]);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: { "image/*": [] },
+    maxFiles: 1,
+    maxSize: 5 * 1024 * 1024,
+    onDropRejected: () => toast.error("Escolha uma imagem de até 5 MB"),
+  });
 
   const authUser = useAuthStore((state) => state.user);
   const organizations = useAuthStore((state) => state.organizations);
@@ -173,6 +203,11 @@ export function useProfile() {
 
   return {
     profile,
+    profilePhoto,
+    profilePhotoPreview,
+    getRootProps,
+    getInputProps,
+    isDragActive,
     isLoading,
     isSavingName,
     isSavingPassword,
