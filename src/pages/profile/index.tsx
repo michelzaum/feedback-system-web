@@ -11,7 +11,7 @@ import {
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowRight, ImagePlus, KeyRound, Loader2, Save, Trash2, TriangleAlert, UserRound } from "lucide-react";
+import { ArrowRight, ImagePlus, KeyRound, Loader2, Save, Trash2, TriangleAlert, UserRound, X } from "lucide-react";
 import { useProfile } from "./useProfile";
 
 export function Profile() {
@@ -19,6 +19,7 @@ export function Profile() {
     profile,
     profilePhoto,
     profilePhotoPreview,
+    onRemoveProfilePhoto,
     getRootProps,
     getInputProps,
     isDragActive,
@@ -105,10 +106,23 @@ export function Profile() {
                   </p>
                   <p className="text-xs text-muted-foreground">PNG, JPG ou outro formato de imagem · até 5 MB</p>
                 </div>
-                <Button type="button" disabled={!profilePhoto} className="self-end hover:cursor-pointer">
-                  <Save className="size-4" />
-                  Salvar foto
-                </Button>
+                <div className="flex justify-end gap-2">
+                  {profilePhoto && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={onRemoveProfilePhoto}
+                      className="hover:cursor-pointer"
+                    >
+                      <X className="size-4" />
+                      Remover foto
+                    </Button>
+                  )}
+                  <Button type="button" disabled={!profilePhoto} className="hover:cursor-pointer">
+                    <Save className="size-4" />
+                    Salvar foto
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>

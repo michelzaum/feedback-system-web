@@ -27,15 +27,26 @@ export function useProfile() {
   const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null);
 
   const onDrop = (files: File[]) => {
-    const file = files[0] ?? null;
-
-    setProfilePhoto(file);
+    setProfilePhoto(files[0] ?? null);
     setProfilePhotoPreview((currentPreview) => {
       if (currentPreview) {
         URL.revokeObjectURL(currentPreview);
       }
 
+      const file = files[0];
+
       return file ? URL.createObjectURL(file) : null;
+    });
+  };
+
+  const onRemoveProfilePhoto = () => {
+    setProfilePhoto(null);
+    setProfilePhotoPreview((currentPreview) => {
+      if (currentPreview) {
+        URL.revokeObjectURL(currentPreview);
+      }
+
+      return null;
     });
   };
 
@@ -205,6 +216,7 @@ export function useProfile() {
     profile,
     profilePhoto,
     profilePhotoPreview,
+    onRemoveProfilePhoto,
     getRootProps,
     getInputProps,
     isDragActive,
