@@ -85,7 +85,7 @@ export function Profile() {
               <CardTitle className="text-base">Foto do perfil</CardTitle>
               <CardDescription>Escolha uma imagem para identificar sua conta.</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center">
+            <CardContent className="flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-start">
               <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-muted-foreground">
                 {profilePhotoPreview ? (
                   <img src={profilePhotoPreview} alt="Prévia da foto do perfil" className="size-full object-cover" />
