@@ -85,7 +85,7 @@ export function Profile() {
               <CardTitle className="text-base">Foto do perfil</CardTitle>
               <CardDescription>Escolha uma imagem para identificar sua conta.</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-start">
+            <CardContent className="flex flex-col items-center gap-5 p-6">
               <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-muted-foreground">
                 {profilePhotoPreview ? (
                   <img src={profilePhotoPreview} alt="Prévia da foto do perfil" className="size-full object-cover" />
@@ -93,7 +93,7 @@ export function Profile() {
                   <UserRound className="size-8" />
                 )}
               </div>
-              <div className="flex w-full flex-col items-stretch gap-3">
+              <div className="flex w-full max-w-xl flex-col items-stretch gap-3">
                 <div
                   {...getRootProps({
                     className: `flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-5 py-4 text-center transition-colors hover:cursor-pointer ${isDragActive ? "border-primary bg-primary/5" : "bg-muted/20 hover:bg-muted/40"}`,
@@ -106,7 +106,7 @@ export function Profile() {
                   </p>
                   <p className="text-xs text-muted-foreground">PNG, JPG ou outro formato de imagem · até 5 MB</p>
                 </div>
-                <div className="flex justify-end gap-2">
+                <div className="flex justify-center gap-2">
                   {profilePhoto && (
                     <Button
                       type="button"
