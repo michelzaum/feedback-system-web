@@ -118,10 +118,12 @@ export function Profile() {
                       Remover foto
                     </Button>
                   )}
-                  <Button type="button" disabled={!profilePhoto} className="hover:cursor-pointer">
-                    <Save className="size-4" />
-                    Salvar foto
-                  </Button>
+                  {profilePhoto && (
+                    <Button type="button" className="hover:cursor-pointer">
+                      <Save className="size-4" />
+                      Salvar foto
+                    </Button>
+                  )}
                 </div>
               </div>
             </CardContent>
