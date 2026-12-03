@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useDropzone } from "react-dropzone";
@@ -25,36 +25,39 @@ export function useProfile() {
   const [deleteAccountError, setDeleteAccountError] = useState<DeleteAccountError | null>(null);
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null);
+  const profilePhotoPreviewUrl = useRef<string | null>(null);
+
+  const updateProfilePhotoPreview = (file: File | null) => {
+    if (profilePhotoPreviewUrl.current) {
+      URL.revokeObjectURL(profilePhotoPreviewUrl.current);
+    }
+
+    const previewUrl = file ? URL.createObjectURL(file) : null;
+
+    profilePhotoPreviewUrl.current = previewUrl;
+    setProfilePhotoPreview(previewUrl);
+  };
 
   const onDrop = (files: File[]) => {
-    setProfilePhoto(files[0] ?? null);
-    setProfilePhotoPreview((currentPreview) => {
-      if (currentPreview) {
-        URL.revokeObjectURL(currentPreview);
-      }
+    const file = files[0] ?? null;
 
-      const file = files[0];
-
-      return file ? URL.createObjectURL(file) : null;
-    });
+    setProfilePhoto(file);
+    updateProfilePhotoPreview(file);
   };
 
   const onRemoveProfilePhoto = () => {
     setProfilePhoto(null);
-    setProfilePhotoPreview((currentPreview) => {
-      if (currentPreview) {
-        URL.revokeObjectURL(currentPreview);
-      }
-
-      return null;
-    });
+    updateProfilePhotoPreview(null);
   };
 
-  useEffect(() => () => {
-    if (profilePhotoPreview) {
-      URL.revokeObjectURL(profilePhotoPreview);
-    }
-  }, [profilePhotoPreview]);
+  useEffect(
+    () => () => {
+      if (profilePhotoPreviewUrl.current) {
+        URL.revokeObjectURL(profilePhotoPreviewUrl.current);
+      }
+    },
+    [],
+  );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
