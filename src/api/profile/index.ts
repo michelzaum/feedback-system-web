@@ -6,7 +6,7 @@ import type {
   UpdateProfilePayload,
 } from "./types";
 
-const PROFILE_PHOTO_UPLOAD_URL_ENDPOINT = "https://api-for-upload.example/profile-photos/presigned-url";
+const PROFILE_PHOTO_UPLOAD_URL_ENDPOINT = "/me/profile-photo/upload-url";
 
 export async function updateProfile(userId: string, payload: UpdateProfilePayload): Promise<Profile> {
   const { data } = await api.patch<Profile>(`/users/${userId}`, payload);
