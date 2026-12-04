@@ -11,7 +11,7 @@ import {
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowRight, ImagePlus, KeyRound, Loader2, Save, Trash2, TriangleAlert, UserRound, X } from "lucide-react";
+import { ArrowRight, Check, ImagePlus, KeyRound, Loader2, Save, Trash2, TriangleAlert, UserRound, X } from "lucide-react";
 import { useProfile } from "./useProfile";
 
 export function Profile() {
@@ -120,7 +120,7 @@ export function Profile() {
                   )}
                   {profilePhoto && (
                     <Button type="button" className="hover:cursor-pointer">
-                      <Save className="size-4" />
+                      <Check className="size-4" />
                       Salvar foto
                     </Button>
                   )}
