@@ -9,3 +9,13 @@ export interface UpdateProfilePayload {
   name?: string;
   password?: string;
 }
+
+export interface CreateProfilePhotoUploadUrlPayload {
+  fileName: string;
+  contentType: string;
+}
+
+export interface CreateProfilePhotoUploadUrlResponse {
+  uploadUrl: string;
+  key: string;
+}

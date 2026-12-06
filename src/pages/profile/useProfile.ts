@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { useDropzone } from "react-dropzone";
 
 import { useAuthStore } from "@/store/auth";
 import { me } from "@/api/sign-in";
@@ -22,6 +23,49 @@ export function useProfile() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpenState] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteAccountError, setDeleteAccountError] = useState<DeleteAccountError | null>(null);
+  const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null);
+  const profilePhotoPreviewUrl = useRef<string | null>(null);
+
+  const updateProfilePhotoPreview = (file: File | null) => {
+    if (profilePhotoPreviewUrl.current) {
+      URL.revokeObjectURL(profilePhotoPreviewUrl.current);
+    }
+
+    const previewUrl = file ? URL.createObjectURL(file) : null;
+
+    profilePhotoPreviewUrl.current = previewUrl;
+    setProfilePhotoPreview(previewUrl);
+  };
+
+  const onDrop = (files: File[]) => {
+    const file = files[0] ?? null;
+
+    setProfilePhoto(file);
+    updateProfilePhotoPreview(file);
+  };
+
+  const onRemoveProfilePhoto = () => {
+    setProfilePhoto(null);
+    updateProfilePhotoPreview(null);
+  };
+
+  useEffect(
+    () => () => {
+      if (profilePhotoPreviewUrl.current) {
+        URL.revokeObjectURL(profilePhotoPreviewUrl.current);
+      }
+    },
+    [],
+  );
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: { "image/*": [] },
+    maxFiles: 1,
+    maxSize: 5 * 1024 * 1024,
+    onDropRejected: () => toast.error("Escolha uma imagem de até 5 MB"),
+  });
 
   const authUser = useAuthStore((state) => state.user);
   const organizations = useAuthStore((state) => state.organizations);
@@ -173,6 +217,12 @@ export function useProfile() {
 
   return {
     profile,
+    profilePhoto,
+    profilePhotoPreview,
+    onRemoveProfilePhoto,
+    getRootProps,
+    getInputProps,
+    isDragActive,
     isLoading,
     isSavingName,
     isSavingPassword,
