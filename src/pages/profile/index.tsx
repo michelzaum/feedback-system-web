@@ -19,6 +19,8 @@ export function Profile() {
     profile,
     profilePhoto,
     profilePhotoPreview,
+    isSavingProfilePhoto,
+    onSaveProfilePhoto,
     onRemoveProfilePhoto,
     getRootProps,
     getInputProps,
@@ -119,8 +121,13 @@ export function Profile() {
                     </Button>
                   )}
                   {profilePhoto && (
-                    <Button type="button" className="hover:cursor-pointer">
-                      <Check className="size-4" />
+                    <Button
+                      type="button"
+                      onClick={onSaveProfilePhoto}
+                      disabled={isSavingProfilePhoto}
+                      className="hover:cursor-pointer"
+                    >
+                      {isSavingProfilePhoto ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
                       Salvar foto
                     </Button>
                   )}

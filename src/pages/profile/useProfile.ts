@@ -5,7 +5,7 @@ import { useDropzone } from "react-dropzone";
 
 import { useAuthStore } from "@/store/auth";
 import { me } from "@/api/sign-in";
-import { updateProfile, deleteAccount } from "@/api/profile";
+import { updateProfile, deleteAccount, uploadProfilePhoto } from "@/api/profile";
 import type { Profile } from "@/api/profile/types";
 import { getAccountDeletionError, type BlockedOrganization } from "./accountDeletionError";
 
@@ -24,6 +24,7 @@ export function useProfile() {
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteAccountError, setDeleteAccountError] = useState<DeleteAccountError | null>(null);
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [isSavingProfilePhoto, setIsSavingProfilePhoto] = useState(false);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null);
   const profilePhotoPreviewUrl = useRef<string | null>(null);
 
@@ -43,6 +44,24 @@ export function useProfile() {
 
     setProfilePhoto(file);
     updateProfilePhotoPreview(file);
+  };
+
+  const onSaveProfilePhoto = async () => {
+    if (!profilePhoto || isSavingProfilePhoto) return;
+
+    setIsSavingProfilePhoto(true);
+
+    try {
+      await uploadProfilePhoto(profilePhoto);
+
+      toast.success("Foto enviada com sucesso!");
+    } catch (error) {
+      toast.error("Erro ao enviar foto do perfil");
+
+      console.log(error);
+    } finally {
+      setIsSavingProfilePhoto(false);
+    }
   };
 
   const onRemoveProfilePhoto = () => {
@@ -219,6 +238,8 @@ export function useProfile() {
     profile,
     profilePhoto,
     profilePhotoPreview,
+    isSavingProfilePhoto,
+    onSaveProfilePhoto,
     onRemoveProfilePhoto,
     getRootProps,
     getInputProps,

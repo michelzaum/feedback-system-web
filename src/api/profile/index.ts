@@ -1,3 +1,4 @@
+import axios from "axios";
 import { api } from "../request";
 import type {
   CreateProfilePhotoUploadUrlPayload,
@@ -23,4 +24,10 @@ export async function createProfilePhotoUploadUrl(
   const { data } = await api.post<CreateProfilePhotoUploadUrlResponse>(PROFILE_PHOTO_UPLOAD_URL_ENDPOINT, payload);
 
   return data;
+}
+
+export async function uploadProfilePhoto(file: File): Promise<void> {
+  const { signedUrl } = await createProfilePhotoUploadUrl({ fileName: file.name });
+
+  await axios.post(signedUrl, file);
 }
