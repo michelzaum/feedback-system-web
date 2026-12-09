@@ -29,5 +29,5 @@ export async function createProfilePhotoUploadUrl(
 export async function uploadProfilePhoto(file: File): Promise<void> {
   const { signedUrl } = await createProfilePhotoUploadUrl({ fileName: file.name });
 
-  await axios.post(signedUrl, file);
+  await axios.put(signedUrl, file);
 }
