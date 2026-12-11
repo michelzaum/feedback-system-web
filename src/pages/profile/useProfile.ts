@@ -52,8 +52,9 @@ export function useProfile() {
     setIsSavingProfilePhoto(true);
 
     try {
-      await uploadProfilePhoto(profilePhoto);
+      const { fileKey, photoUrl } = await uploadProfilePhoto(profilePhoto);
 
+      saveProfilePhotoToStore(fileKey, photoUrl);
       toast.success("Foto enviada com sucesso!");
     } catch (error) {
       toast.error("Erro ao enviar foto do perfil");
@@ -89,6 +90,7 @@ export function useProfile() {
   const authUser = useAuthStore((state) => state.user);
   const organizations = useAuthStore((state) => state.organizations);
   const setUser = useAuthStore((state) => state.setUser);
+  const saveProfilePhotoToStore = useAuthStore((state) => state.setProfilePhoto);
   const setSelectedOrganization = useAuthStore((state) => state.setSelectedOrganization);
   const logout = useAuthStore((state) => state.logout);
 
@@ -237,7 +239,7 @@ export function useProfile() {
   return {
     profile,
     profilePhoto,
-    profilePhotoPreview,
+    profilePhotoPreview: profilePhotoPreview ?? authUser?.avatar ?? null,
     isSavingProfilePhoto,
     onSaveProfilePhoto,
     onRemoveProfilePhoto,

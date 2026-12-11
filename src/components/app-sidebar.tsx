@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { NavProjects } from "@/components/nav-projects";
 import { NavUser } from "@/components/nav-user";
@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/sidebar";
 import { LayoutGrid, Users, MessageCircle, AppWindow } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
+import { getProfilePhoto } from "@/api/profile";
 import { useLocation } from "react-router";
 
 const organizationMenuItems = [
@@ -60,6 +61,25 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       })),
     );
   const location = useLocation();
+  const setProfilePhoto = useAuthStore((state) => state.setProfilePhoto);
+
+  useEffect(() => {
+    if (!storeUser?.id) return;
+
+    let isCurrent = true;
+
+    getProfilePhoto()
+      .then((photo) => {
+        if (isCurrent) {
+          setProfilePhoto(photo.fileKey, photo.signedUrl);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [storeUser?.id, setProfilePhoto]);
 
   const isAdmin = selectedOrganization?.role === "ADMIN";
   const navItems = organizationMenuItems.filter((item) => item.name !== "Membros" || isAdmin);

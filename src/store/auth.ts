@@ -7,6 +7,7 @@ export interface User {
   name?: string;
   email: string;
   avatar?: string;
+  fileKey?: string | null;
 }
 
 interface Organization {
@@ -32,6 +33,7 @@ interface Actions {
   login: (user: User, organization?: OrganizationWithProjects) => void;
   logout: () => void;
   setUser: (user: User) => void;
+  setProfilePhoto: (fileKey: string, avatar: string) => void;
   setSelectedOrganization: (org: Organization) => void;
   setOrganizations: (orgs: Organization[]) => void;
   setOrganizationsWithProjects: (orgs: OrganizationWithProjects[]) => void;
@@ -50,6 +52,8 @@ export const useAuthStore = create<Store & Actions>()(
           set({ isAuthenticated: true, user, selectedOrganization: organization ?? null }),
         logout: () => set({ isAuthenticated: false, user: null, selectedOrganization: null, organizationsWithProjects: [] }),
         setUser: (user) => set({ user }),
+        setProfilePhoto: (fileKey, avatar) =>
+          set((state) => (state.user ? { user: { ...state.user, fileKey, avatar } } : state)),
         setSelectedOrganization: (org) => set({ selectedOrganization: org }),
         setOrganizations: (orgs) => set({ organizations: orgs }),
       setOrganizationsWithProjects: (orgs) => set({ organizationsWithProjects: orgs }),

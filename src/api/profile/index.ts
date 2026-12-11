@@ -8,6 +8,7 @@ import type {
 } from "./types";
 
 const PROFILE_PHOTO_UPLOAD_URL_ENDPOINT = "/me/profile-photo/upload-url";
+const PROFILE_PHOTO_URL_ENDPOINT = "/me/profile-photo/url";
 
 export async function updateProfile(userId: string, payload: UpdateProfilePayload): Promise<Profile> {
   const { data } = await api.patch<Profile>(`/users/${userId}`, payload);
@@ -26,12 +27,22 @@ export async function createProfilePhotoUploadUrl(
   return data;
 }
 
-export async function uploadProfilePhoto(file: File): Promise<void> {
-  const { signedUrl } = await createProfilePhotoUploadUrl({ fileName: file.name });
+export async function getProfilePhoto(): Promise<{ signedUrl: string; fileKey: string }> {
+  const { data } = await api.get<{ signedUrl: string; fileKey: string }>(PROFILE_PHOTO_URL_ENDPOINT);
+
+  return data;
+}
+
+export async function uploadProfilePhoto(file: File): Promise<{ fileKey: string; photoUrl: string }> {
+  const { signedUrl, fileKey } = await createProfilePhotoUploadUrl({ fileName: file.name });
 
   await axios.put(signedUrl, file, {
     headers: {
-      'Content-Type': file.type,
+      "Content-Type": file.type,
     },
   });
+
+  const photo = await getProfilePhoto();
+
+  return { fileKey: photo.fileKey || fileKey, photoUrl: photo.signedUrl };
 }
