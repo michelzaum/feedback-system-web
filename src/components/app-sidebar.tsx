@@ -26,6 +26,24 @@ import { useAuthStore } from "@/store/auth";
 import { getProfilePhoto } from "@/api/profile";
 import { useLocation } from "react-router";
 
+function isProfilePhotoUrlExpired(url: string): boolean {
+  try {
+    const parameters = new URL(url).searchParams;
+    const signedAt = parameters.get("X-Amz-Date");
+    const expiresIn = Number(parameters.get("X-Amz-Expires"));
+    const match = signedAt?.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
+
+    if (!match || !Number.isFinite(expiresIn) || expiresIn <= 0) return false;
+
+    const [, year, month, day, hour, minute, second] = match;
+    const signedAtMilliseconds = Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
+
+    return Date.now() >= signedAtMilliseconds + expiresIn * 1000 - 30_000;
+  } catch {
+    return false;
+  }
+}
+
 const organizationMenuItems = [
   {
     name: "Visão geral",
@@ -64,7 +82,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const setProfilePhoto = useAuthStore((state) => state.setProfilePhoto);
 
   useEffect(() => {
-    if (!storeUser?.id) return;
+    if (!storeUser?.id || !storeUser.fileKey) return;
+    if (storeUser.avatar && !isProfilePhotoUrlExpired(storeUser.avatar)) return;
 
     let isCurrent = true;
 
@@ -79,7 +98,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     return () => {
       isCurrent = false;
     };
-  }, [storeUser?.id, setProfilePhoto]);
+  }, [storeUser?.id, storeUser?.fileKey, storeUser?.avatar, setProfilePhoto]);
 
   const isAdmin = selectedOrganization?.role === "ADMIN";
   const navItems = organizationMenuItems.filter((item) => item.name !== "Membros" || isAdmin);
