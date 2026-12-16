@@ -132,7 +132,7 @@ export function useProfile() {
     }
 
     fetchProfile();
-  }, []);
+  }, [clearProfilePhotoFromStore, saveProfilePhotoToStore]);
 
   const onSubmitName = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
