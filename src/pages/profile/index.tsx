@@ -19,7 +19,9 @@ export function Profile() {
     profile,
     profilePhoto,
     profilePhotoPreview,
+    isLoadingProfilePhoto,
     onProfilePhotoPreviewError,
+    onProfilePhotoPreviewLoad,
     isSavingProfilePhoto,
     onSaveProfilePhoto,
     onRemoveProfilePhoto,
@@ -89,17 +91,21 @@ export function Profile() {
               <CardDescription>Escolha uma imagem para identificar sua conta.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col items-center gap-5 p-6">
-              <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-muted-foreground">
-                {profilePhotoPreview ? (
+              <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-muted-foreground">
+                {profilePhotoPreview && (
                   <img
                     src={profilePhotoPreview}
                     alt="Prévia da foto do perfil"
-                    className="size-full object-cover"
+                    className={`size-full object-cover ${isLoadingProfilePhoto ? "opacity-0" : ""}`}
+                    onLoad={onProfilePhotoPreviewLoad}
                     onError={onProfilePhotoPreviewError}
                   />
-                ) : (
-                  <UserRound className="size-8" />
                 )}
+                {isLoadingProfilePhoto ? (
+                  <Loader2 className="absolute size-7 animate-spin" />
+                ) : !profilePhotoPreview ? (
+                  <UserRound className="size-8" />
+                ) : null}
               </div>
               <div className="flex w-full max-w-xl flex-col items-stretch gap-3">
                 <div

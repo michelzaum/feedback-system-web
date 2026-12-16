@@ -24,6 +24,7 @@ export function useProfile() {
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteAccountError, setDeleteAccountError] = useState<DeleteAccountError | null>(null);
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [isLoadingProfilePhoto, setIsLoadingProfilePhoto] = useState(false);
   const [isSavingProfilePhoto, setIsSavingProfilePhoto] = useState(false);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null);
   const profilePhotoPreviewUrl = useRef<string | null>(null);
@@ -96,9 +97,12 @@ export function useProfile() {
   const logout = useAuthStore((state) => state.logout);
 
   const onProfilePhotoPreviewError = () => {
+    setIsLoadingProfilePhoto(false);
     updateProfilePhotoPreview(null);
     clearProfilePhotoFromStore();
   };
+
+  const onProfilePhotoPreviewLoad = () => setIsLoadingProfilePhoto(false);
 
   useEffect(() => {
     async function fetchProfile() {
@@ -108,6 +112,8 @@ export function useProfile() {
         setProfile(data);
 
         if (data.fileKey) {
+          setIsLoadingProfilePhoto(true);
+
           try {
             const photo = await getProfilePhoto();
 
@@ -115,12 +121,15 @@ export function useProfile() {
               saveProfilePhotoToStore(photo.fileKey, photo.signedUrl);
             } else {
               clearProfilePhotoFromStore();
+              setIsLoadingProfilePhoto(false);
             }
           } catch (error) {
             console.log(error);
+            setIsLoadingProfilePhoto(false);
           }
         } else {
           clearProfilePhotoFromStore();
+          setIsLoadingProfilePhoto(false);
         }
       } catch (error) {
         toast.error("Erro ao carregar perfil");
@@ -262,7 +271,9 @@ export function useProfile() {
     profile,
     profilePhoto,
     profilePhotoPreview: profilePhotoPreview ?? authUser?.avatar ?? null,
+    isLoadingProfilePhoto,
     onProfilePhotoPreviewError,
+    onProfilePhotoPreviewLoad,
     isSavingProfilePhoto,
     onSaveProfilePhoto,
     onRemoveProfilePhoto,
