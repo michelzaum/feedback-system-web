@@ -80,6 +80,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     );
   const location = useLocation();
   const setProfilePhoto = useAuthStore((state) => state.setProfilePhoto);
+  const clearProfilePhoto = useAuthStore((state) => state.clearProfilePhoto);
 
   useEffect(() => {
     if (!storeUser?.id || !storeUser.fileKey) return;
@@ -89,8 +90,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
     getProfilePhoto()
       .then((photo) => {
-        if (isCurrent) {
+        if (isCurrent && photo) {
           setProfilePhoto(photo.fileKey, photo.signedUrl);
+        } else if (isCurrent) {
+          clearProfilePhoto();
         }
       })
       .catch(() => undefined);
@@ -98,7 +101,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     return () => {
       isCurrent = false;
     };
-  }, [storeUser?.id, storeUser?.fileKey, storeUser?.avatar, setProfilePhoto]);
+  }, [storeUser?.id, storeUser?.fileKey, storeUser?.avatar, setProfilePhoto, clearProfilePhoto]);
 
   const isAdmin = selectedOrganization?.role === "ADMIN";
   const navItems = organizationMenuItems.filter((item) => item.name !== "Membros" || isAdmin);

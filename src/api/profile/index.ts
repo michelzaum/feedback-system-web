@@ -27,14 +27,25 @@ export async function createProfilePhotoUploadUrl(
   return data;
 }
 
-export async function getProfilePhoto(): Promise<{ signedUrl: string; fileKey: string }> {
-  const { data } = await api.get<{ signedUrl: string; fileKey: string }>(PROFILE_PHOTO_URL_ENDPOINT);
+export async function getProfilePhoto(): Promise<{ signedUrl: string; fileKey: string } | null> {
+  try {
+    const { data } = await api.get<{ signedUrl: string; fileKey: string }>(PROFILE_PHOTO_URL_ENDPOINT);
 
-  return data;
+    return data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      return null;
+    }
+
+    throw error;
+  }
 }
 
 export async function uploadProfilePhoto(file: File): Promise<{ fileKey: string; photoUrl: string }> {
-  const { signedUrl, fileKey } = await createProfilePhotoUploadUrl({ fileName: file.name });
+  const { signedUrl, fileKey } = await createProfilePhotoUploadUrl({
+    fileName: file.name,
+    contentType: file.type,
+  });
 
   await axios.put(signedUrl, file, {
     headers: {
@@ -43,6 +54,10 @@ export async function uploadProfilePhoto(file: File): Promise<{ fileKey: string;
   });
 
   const photo = await getProfilePhoto();
+
+  if (!photo) {
+    throw new Error("Uploaded profile photo could not be retrieved");
+  }
 
   return { fileKey: photo.fileKey || fileKey, photoUrl: photo.signedUrl };
 }

@@ -5,7 +5,7 @@ import { useDropzone } from "react-dropzone";
 
 import { useAuthStore } from "@/store/auth";
 import { me } from "@/api/sign-in";
-import { updateProfile, deleteAccount, uploadProfilePhoto } from "@/api/profile";
+import { updateProfile, deleteAccount, getProfilePhoto, uploadProfilePhoto } from "@/api/profile";
 import type { Profile } from "@/api/profile/types";
 import { getAccountDeletionError, type BlockedOrganization } from "./accountDeletionError";
 
@@ -91,6 +91,7 @@ export function useProfile() {
   const organizations = useAuthStore((state) => state.organizations);
   const setUser = useAuthStore((state) => state.setUser);
   const saveProfilePhotoToStore = useAuthStore((state) => state.setProfilePhoto);
+  const clearProfilePhotoFromStore = useAuthStore((state) => state.clearProfilePhoto);
   const setSelectedOrganization = useAuthStore((state) => state.setSelectedOrganization);
   const logout = useAuthStore((state) => state.logout);
 
@@ -100,6 +101,22 @@ export function useProfile() {
         const data = await me();
 
         setProfile(data);
+
+        if (data.fileKey) {
+          try {
+            const photo = await getProfilePhoto();
+
+            if (photo?.fileKey === data.fileKey) {
+              saveProfilePhotoToStore(photo.fileKey, photo.signedUrl);
+            } else {
+              clearProfilePhotoFromStore();
+            }
+          } catch (error) {
+            console.log(error);
+          }
+        } else {
+          clearProfilePhotoFromStore();
+        }
       } catch (error) {
         toast.error("Erro ao carregar perfil");
 

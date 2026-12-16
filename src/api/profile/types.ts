@@ -12,6 +12,7 @@ export interface UpdateProfilePayload {
 
 export interface CreateProfilePhotoUploadUrlPayload {
   fileName: string;
+  contentType: string;
 }
 
 export interface CreateProfilePhotoUploadUrlResponse {
