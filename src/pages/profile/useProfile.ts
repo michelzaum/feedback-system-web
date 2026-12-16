@@ -95,6 +95,11 @@ export function useProfile() {
   const setSelectedOrganization = useAuthStore((state) => state.setSelectedOrganization);
   const logout = useAuthStore((state) => state.logout);
 
+  const onProfilePhotoPreviewError = () => {
+    updateProfilePhotoPreview(null);
+    clearProfilePhotoFromStore();
+  };
+
   useEffect(() => {
     async function fetchProfile() {
       try {
@@ -257,6 +262,7 @@ export function useProfile() {
     profile,
     profilePhoto,
     profilePhotoPreview: profilePhotoPreview ?? authUser?.avatar ?? null,
+    onProfilePhotoPreviewError,
     isSavingProfilePhoto,
     onSaveProfilePhoto,
     onRemoveProfilePhoto,

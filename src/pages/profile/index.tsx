@@ -19,6 +19,7 @@ export function Profile() {
     profile,
     profilePhoto,
     profilePhotoPreview,
+    onProfilePhotoPreviewError,
     isSavingProfilePhoto,
     onSaveProfilePhoto,
     onRemoveProfilePhoto,
@@ -90,7 +91,12 @@ export function Profile() {
             <CardContent className="flex flex-col items-center gap-5 p-6">
               <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-muted-foreground">
                 {profilePhotoPreview ? (
-                  <img src={profilePhotoPreview} alt="Prévia da foto do perfil" className="size-full object-cover" />
+                  <img
+                    src={profilePhotoPreview}
+                    alt="Prévia da foto do perfil"
+                    className="size-full object-cover"
+                    onError={onProfilePhotoPreviewError}
+                  />
                 ) : (
                   <UserRound className="size-8" />
                 )}
