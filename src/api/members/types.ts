@@ -3,6 +3,7 @@ export interface OrganizationMember {
   name: string;
   email: string;
   role: string;
+  profilePhotoUrl?: string | null;
 }
 
 export interface MemberOrganization {
