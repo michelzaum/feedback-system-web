@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Feedback, FeedbackNote, FeedbackStatus } from "@/api/feedback/types";
 import type { OrganizationMember } from "@/api/members/types";
 import type { Project } from "@/api/projects/types";
@@ -132,6 +133,7 @@ export function FeedbackDetailsDialog({
   const filteredMembers = members.filter((member) =>
     member.name.toLocaleLowerCase("pt-BR").includes(assigneeQuery.trim().toLocaleLowerCase("pt-BR")),
   );
+  const selectedAssignee = members.find((member) => member.id === feedback?.assigneeId);
 
   const selectAssignee = async (assigneeId: string | null) => {
     const saved = await onAssigneeChange(assigneeId);
@@ -313,8 +315,18 @@ export function FeedbackDetailsDialog({
                     disabled={isUpdatingAssignee}
                     className="flex h-10 w-full items-center justify-between rounded-lg border border-transparent bg-transparent px-3 text-left text-sm font-medium transition hover:cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className={feedback.assignee ? "text-foreground" : "text-muted-foreground"}>
-                      {feedback.assignee?.name ?? "Sem responsável"}
+                    <span className={`flex min-w-0 items-center gap-2 ${feedback.assignee ? "text-foreground" : "text-muted-foreground"}`}>
+                      {feedback.assignee && (
+                        <Avatar className="size-7">
+                          {selectedAssignee?.profilePhotoUrl && (
+                            <AvatarImage src={selectedAssignee.profilePhotoUrl} alt={feedback.assignee.name} />
+                          )}
+                          <AvatarFallback className="text-xs">
+                            {feedback.assignee.name.charAt(0).toLocaleUpperCase() || <UserRound className="size-3.5" />}
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
+                      <span className="truncate">{feedback.assignee?.name ?? "Sem responsável"}</span>
                     </span>
                     <ChevronDown className="size-4 text-muted-foreground" />
                   </button>
@@ -348,6 +360,12 @@ export function FeedbackDetailsDialog({
                         onClick={() => void selectAssignee(member.id)}
                         className="flex w-full items-center rounded-md px-3 py-2 text-left text-sm hover:cursor-pointer hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50"
                       >
+                        <Avatar className="mr-2 size-7">
+                          {member.profilePhotoUrl && <AvatarImage src={member.profilePhotoUrl} alt={member.name} />}
+                          <AvatarFallback className="text-xs">
+                            {member.name.charAt(0).toLocaleUpperCase() || <UserRound className="size-3.5" />}
+                          </AvatarFallback>
+                        </Avatar>
                         <span className="truncate">{member.name}</span>
                         <span className="ml-auto truncate pl-3 text-xs text-muted-foreground">{member.email}</span>
                       </button>
