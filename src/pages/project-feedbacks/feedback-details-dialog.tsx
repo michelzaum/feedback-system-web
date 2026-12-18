@@ -275,10 +275,7 @@ export function FeedbackDetailsDialog({
                   }
                 }}
               >
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <UserRound className="size-3.5" />
-                  <span>Responsável</span>
-                </div>
+                <div className="text-xs text-muted-foreground">Responsável</div>
                 {isAssigneeListOpen ? (
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -313,7 +310,7 @@ export function FeedbackDetailsDialog({
                       setIsAssigneeListOpen(true);
                     }}
                     disabled={isUpdatingAssignee}
-                    className="flex h-10 w-full items-center justify-between rounded-lg border border-transparent bg-transparent px-3 text-left text-sm font-medium transition hover:cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-10 w-full items-center justify-between rounded-lg border border-transparent bg-transparent px-0 text-left text-sm font-medium transition hover:cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className={`flex min-w-0 items-center gap-2 ${feedback.assignee ? "text-foreground" : "text-muted-foreground"}`}>
                       {feedback.assignee && (
