@@ -5,6 +5,7 @@ import type { DragEndEvent, DragOverEvent } from "@dnd-kit/react";
 import { FeedbackColumn } from "./column";
 import type { FeedbackColumns } from "./useProjectFeedbacks";
 import type { Feedback, FeedbackStatus } from "@/api/feedback/types";
+import type { OrganizationMember } from "@/api/members/types";
 
 const COLUMN_ITEMS: {
   status: FeedbackStatus;
@@ -36,6 +37,7 @@ const COLUMN_ITEMS: {
 
 interface FeedbackBoardProps {
   columns: FeedbackColumns;
+  members: OrganizationMember[];
   onDragStart: () => void;
   onDragOver: (event: DragOverEvent) => void;
   onDragEnd: (event: DragEndEvent) => void;
@@ -44,6 +46,7 @@ interface FeedbackBoardProps {
 
 export function FeedbackBoard({
   columns,
+  members,
   onDragStart,
   onDragOver,
   onDragEnd,
@@ -64,6 +67,7 @@ export function FeedbackBoard({
             icon={column.icon}
             accent={column.accent}
             feedbacks={columns[column.status]}
+            members={members}
             onOpenFeedback={onOpenFeedback}
           />
         ))}
