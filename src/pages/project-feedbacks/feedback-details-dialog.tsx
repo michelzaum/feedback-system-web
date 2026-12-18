@@ -310,7 +310,7 @@ export function FeedbackDetailsDialog({
                       setIsAssigneeListOpen(true);
                     }}
                     disabled={isUpdatingAssignee}
-                    className="flex h-10 w-full items-center justify-between rounded-lg border border-transparent bg-transparent px-0 text-left text-sm font-medium transition hover:cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-10 w-full items-center justify-between rounded-lg border border-border/60 bg-transparent px-3 py-6 text-left text-sm font-medium transition-colors duration-200 hover:cursor-pointer hover:border-border hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className={`flex min-w-0 items-center gap-2 ${feedback.assignee ? "text-foreground" : "text-muted-foreground"}`}>
                       {feedback.assignee && (
