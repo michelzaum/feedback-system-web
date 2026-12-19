@@ -56,7 +56,7 @@ export function useProfile() {
       const { fileKey, photoUrl } = await uploadProfilePhoto(profilePhoto);
 
       saveProfilePhotoToStore(fileKey, photoUrl);
-      toast.success("Foto enviada com sucesso!");
+      toast.success("Foto salva com sucesso!");
     } catch (error) {
       toast.error("Erro ao enviar foto do perfil");
 
