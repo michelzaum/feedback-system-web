@@ -9,7 +9,6 @@ import type {
 
 const PROFILE_PHOTO_UPLOAD_URL_ENDPOINT = "/me/profile-photo/upload-url";
 const PROFILE_PHOTO_URL_ENDPOINT = "/me/profile-photo/url";
-const PROFILE_PHOTO_ENDPOINT = "/me/profile-photo";
 
 export async function updateProfile(userId: string, payload: UpdateProfilePayload): Promise<Profile> {
   const { data } = await api.patch<Profile>(`/users/${userId}`, payload);
@@ -43,7 +42,7 @@ export async function getProfilePhoto(): Promise<{ signedUrl: string; fileKey: s
 }
 
 export async function deleteProfilePhoto(): Promise<void> {
-  await api.delete(PROFILE_PHOTO_ENDPOINT);
+  await api.delete("/me/profile-photo");
 }
 
 export async function uploadProfilePhoto(file: File): Promise<{ fileKey: string; photoUrl: string }> {
