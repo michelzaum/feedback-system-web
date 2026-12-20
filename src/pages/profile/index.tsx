@@ -17,14 +17,19 @@ import { useProfile } from "./useProfile";
 export function Profile() {
   const {
     profile,
+    hasSavedProfilePhoto,
     profilePhoto,
     profilePhotoPreview,
     isLoadingProfilePhoto,
     onProfilePhotoPreviewError,
     onProfilePhotoPreviewLoad,
     isSavingProfilePhoto,
+    isDeleteProfilePhotoDialogOpen,
+    isDeletingProfilePhoto,
+    setIsDeleteProfilePhotoDialogOpen,
     onSaveProfilePhoto,
     onRemoveProfilePhoto,
+    onConfirmDeleteProfilePhoto,
     getRootProps,
     getInputProps,
     isDragActive,
@@ -120,7 +125,7 @@ export function Profile() {
                   </p>
                   <p className="text-xs text-muted-foreground">PNG, JPG ou outro formato de imagem · até 5 MB</p>
                 </div>
-                <div className="flex justify-center gap-2">
+                <div className="flex flex-wrap justify-center gap-2">
                   {profilePhoto && (
                     <Button
                       type="button"
@@ -129,7 +134,19 @@ export function Profile() {
                       className="hover:cursor-pointer"
                     >
                       <X className="size-4" />
-                      Remover foto
+                      Cancelar seleção
+                    </Button>
+                  )}
+                  {hasSavedProfilePhoto && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setIsDeleteProfilePhotoDialogOpen(true)}
+                      disabled={isDeletingProfilePhoto || isSavingProfilePhoto}
+                      className="hover:cursor-pointer"
+                    >
+                      <Trash2 className="size-4" />
+                      Excluir foto atual
                     </Button>
                   )}
                   {profilePhoto && (
@@ -332,6 +349,40 @@ export function Profile() {
             >
               {isDeletingAccount ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
               {isDeletingAccount ? "Excluindo..." : "Excluir conta"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isDeleteProfilePhotoDialogOpen} onOpenChange={setIsDeleteProfilePhotoDialogOpen}>
+        <DialogContent className="w-[calc(100%-2rem)] overflow-hidden rounded-2xl p-0 sm:max-w-md">
+          <DialogHeader className="border-b bg-destructive/5 px-6 py-5 pr-12">
+            <div className="mb-1 flex size-10 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+              <TriangleAlert className="size-5" />
+            </div>
+            <DialogTitle className="text-lg font-semibold">Excluir foto do perfil?</DialogTitle>
+            <DialogDescription>
+              A foto atual será removida da sua conta. Você poderá enviar outra depois.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col-reverse gap-2 px-6 py-4 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsDeleteProfilePhotoDialogOpen(false)}
+              disabled={isDeletingProfilePhoto}
+              className="w-full hover:cursor-pointer sm:w-auto"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={onConfirmDeleteProfilePhoto}
+              disabled={isDeletingProfilePhoto}
+              className="w-full hover:cursor-pointer sm:w-auto"
+            >
+              {isDeletingProfilePhoto ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+              {isDeletingProfilePhoto ? "Excluindo..." : "Excluir foto"}
             </Button>
           </DialogFooter>
         </DialogContent>

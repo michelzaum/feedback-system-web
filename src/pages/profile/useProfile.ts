@@ -5,7 +5,7 @@ import { useDropzone } from "react-dropzone";
 
 import { useAuthStore } from "@/store/auth";
 import { me } from "@/api/sign-in";
-import { updateProfile, deleteAccount, getProfilePhoto, uploadProfilePhoto } from "@/api/profile";
+import { updateProfile, deleteAccount, deleteProfilePhoto, getProfilePhoto, uploadProfilePhoto } from "@/api/profile";
 import type { Profile } from "@/api/profile/types";
 import { getAccountDeletionError, type BlockedOrganization } from "./accountDeletionError";
 
@@ -24,6 +24,8 @@ export function useProfile() {
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteAccountError, setDeleteAccountError] = useState<DeleteAccountError | null>(null);
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [isDeleteProfilePhotoDialogOpen, setIsDeleteProfilePhotoDialogOpen] = useState(false);
+  const [isDeletingProfilePhoto, setIsDeletingProfilePhoto] = useState(false);
   const [isLoadingProfilePhoto, setIsLoadingProfilePhoto] = useState(false);
   const [isSavingProfilePhoto, setIsSavingProfilePhoto] = useState(false);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null);
@@ -56,6 +58,9 @@ export function useProfile() {
       const { fileKey, photoUrl } = await uploadProfilePhoto(profilePhoto);
 
       saveProfilePhotoToStore(fileKey, photoUrl);
+      setProfile((currentProfile) =>
+        currentProfile ? { ...currentProfile, fileKey } : currentProfile,
+      );
       toast.success("Foto salva com sucesso!");
     } catch (error) {
       toast.error("Erro ao enviar foto do perfil");
@@ -103,6 +108,31 @@ export function useProfile() {
   };
 
   const onProfilePhotoPreviewLoad = () => setIsLoadingProfilePhoto(false);
+
+  const onConfirmDeleteProfilePhoto = async () => {
+    if (!profile?.fileKey || isDeletingProfilePhoto) return;
+
+    setIsDeletingProfilePhoto(true);
+
+    try {
+      await deleteProfilePhoto();
+
+      setProfilePhoto(null);
+      updateProfilePhotoPreview(null);
+      clearProfilePhotoFromStore();
+      setProfile((currentProfile) =>
+        currentProfile ? { ...currentProfile, fileKey: null } : currentProfile,
+      );
+
+      setIsDeleteProfilePhotoDialogOpen(false);
+      toast.success("Foto do perfil excluída com sucesso!");
+    } catch (error) {
+      toast.error("Erro ao excluir foto do perfil");
+      console.log(error);
+    } finally {
+      setIsDeletingProfilePhoto(false);
+    }
+  };
 
   useEffect(() => {
     async function fetchProfile() {
@@ -269,14 +299,19 @@ export function useProfile() {
 
   return {
     profile,
+    hasSavedProfilePhoto: Boolean(profile?.fileKey),
     profilePhoto,
     profilePhotoPreview: profilePhotoPreview ?? authUser?.avatar ?? null,
     isLoadingProfilePhoto,
     onProfilePhotoPreviewError,
     onProfilePhotoPreviewLoad,
     isSavingProfilePhoto,
+    isDeleteProfilePhotoDialogOpen,
+    isDeletingProfilePhoto,
+    setIsDeleteProfilePhotoDialogOpen,
     onSaveProfilePhoto,
     onRemoveProfilePhoto,
+    onConfirmDeleteProfilePhoto,
     getRootProps,
     getInputProps,
     isDragActive,
