@@ -36,6 +36,7 @@ import { Field } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuthStore } from "@/store/auth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function Members() {
   const authUser = useAuthStore((state) => state.user);
@@ -134,7 +135,12 @@ export function Members() {
                   <TableRow key={member.id} className="group">
                     <TableCell className="pl-5">
                       <div className="flex items-center gap-3">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">{member.name?.charAt(0).toLocaleUpperCase() ?? "?"}</div>
+                        <Avatar className="size-9">
+                          {member.profilePhotoUrl && <AvatarImage src={member.profilePhotoUrl} alt={member.name} />}
+                          <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">
+                            {member.name?.charAt(0).toLocaleUpperCase() ?? "?"}
+                          </AvatarFallback>
+                        </Avatar>
                         <span className="font-medium">{member.name}</span>
                         {member.email === authUser?.email && <Badge variant="outline">Você</Badge>}
                       </div>

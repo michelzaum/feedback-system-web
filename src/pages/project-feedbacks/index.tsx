@@ -159,6 +159,7 @@ export function ProjectFeedbacks() {
         ) : (
           <FeedbackBoard
             columns={columns}
+            members={members}
             onDragStart={handleDragStart}
             onDragOver={handleDragOver}
             onDragEnd={handleDragEnd}

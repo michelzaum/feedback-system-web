@@ -11,12 +11,28 @@ import {
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowRight, KeyRound, Loader2, Save, Trash2, TriangleAlert, UserRound } from "lucide-react";
+import { ArrowRight, Check, ImagePlus, KeyRound, Loader2, Save, Trash2, TriangleAlert, UserRound, X } from "lucide-react";
 import { useProfile } from "./useProfile";
 
 export function Profile() {
   const {
     profile,
+    hasSavedProfilePhoto,
+    profilePhoto,
+    profilePhotoPreview,
+    isLoadingProfilePhoto,
+    onProfilePhotoPreviewError,
+    onProfilePhotoPreviewLoad,
+    isSavingProfilePhoto,
+    isDeleteProfilePhotoDialogOpen,
+    isDeletingProfilePhoto,
+    setIsDeleteProfilePhotoDialogOpen,
+    onSaveProfilePhoto,
+    onRemoveProfilePhoto,
+    onConfirmDeleteProfilePhoto,
+    getRootProps,
+    getInputProps,
+    isDragActive,
     isLoading,
     isSavingName,
     isSavingPassword,
@@ -74,6 +90,81 @@ export function Profile() {
         </Card>
       ) : (
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+          <Card>
+            <CardHeader className="border-b bg-muted/20">
+              <CardTitle className="text-base">Foto do perfil</CardTitle>
+              <CardDescription>Escolha uma imagem para identificar sua conta.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center gap-5 p-6">
+              <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-muted-foreground">
+                {profilePhotoPreview && (
+                  <img
+                    src={profilePhotoPreview}
+                    alt="Prévia da foto do perfil"
+                    className={`size-full object-cover ${isLoadingProfilePhoto ? "opacity-0" : ""}`}
+                    onLoad={onProfilePhotoPreviewLoad}
+                    onError={onProfilePhotoPreviewError}
+                  />
+                )}
+                {isLoadingProfilePhoto ? (
+                  <Loader2 className="absolute size-7 animate-spin" />
+                ) : !profilePhotoPreview ? (
+                  <UserRound className="size-8" />
+                ) : null}
+              </div>
+              <div className="flex w-full max-w-xl flex-col items-stretch gap-3">
+                <div
+                  {...getRootProps({
+                    className: `flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-5 py-4 text-center transition-colors hover:cursor-pointer ${isDragActive ? "border-primary bg-primary/5" : "bg-muted/20 hover:bg-muted/40"}`,
+                  })}
+                >
+                  <input {...getInputProps()} />
+                  <ImagePlus className="size-5 text-muted-foreground" />
+                  <p className="text-sm font-medium">
+                    {isDragActive ? "Solte a imagem aqui" : "Clique para escolher ou arraste uma imagem"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">PNG, JPG ou outro formato de imagem · até 5 MB</p>
+                </div>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {profilePhoto && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={onRemoveProfilePhoto}
+                      className="hover:cursor-pointer"
+                    >
+                      <X className="size-4" />
+                      Cancelar seleção
+                    </Button>
+                  )}
+                  {hasSavedProfilePhoto && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setIsDeleteProfilePhotoDialogOpen(true)}
+                      disabled={isDeletingProfilePhoto || isSavingProfilePhoto}
+                      className="hover:cursor-pointer"
+                    >
+                      <Trash2 className="size-4" />
+                      Excluir foto atual
+                    </Button>
+                  )}
+                  {profilePhoto && (
+                    <Button
+                      type="button"
+                      onClick={onSaveProfilePhoto}
+                      disabled={isSavingProfilePhoto}
+                      className="hover:cursor-pointer"
+                    >
+                      {isSavingProfilePhoto ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
+                      Salvar foto
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader className="border-b bg-muted/20">
               <CardTitle className="text-base">Informações pessoais</CardTitle>
@@ -258,6 +349,40 @@ export function Profile() {
             >
               {isDeletingAccount ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
               {isDeletingAccount ? "Excluindo..." : "Excluir conta"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isDeleteProfilePhotoDialogOpen} onOpenChange={setIsDeleteProfilePhotoDialogOpen}>
+        <DialogContent className="w-[calc(100%-2rem)] overflow-hidden rounded-2xl p-0 sm:max-w-md">
+          <DialogHeader className="border-b bg-destructive/5 px-6 py-5 pr-12">
+            <div className="mb-1 flex size-10 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+              <TriangleAlert className="size-5" />
+            </div>
+            <DialogTitle className="text-lg font-semibold">Excluir foto do perfil?</DialogTitle>
+            <DialogDescription>
+              A foto atual será removida da sua conta. Você poderá enviar outra depois.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col-reverse gap-2 px-6 py-4 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsDeleteProfilePhotoDialogOpen(false)}
+              disabled={isDeletingProfilePhoto}
+              className="w-full hover:cursor-pointer sm:w-auto"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={onConfirmDeleteProfilePhoto}
+              disabled={isDeletingProfilePhoto}
+              className="w-full hover:cursor-pointer sm:w-auto"
+            >
+              {isDeletingProfilePhoto ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+              {isDeletingProfilePhoto ? "Excluindo..." : "Excluir foto"}
             </Button>
           </DialogFooter>
         </DialogContent>

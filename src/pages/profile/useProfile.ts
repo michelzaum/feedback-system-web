@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { useDropzone } from "react-dropzone";
 
 import { useAuthStore } from "@/store/auth";
 import { me } from "@/api/sign-in";
-import { updateProfile, deleteAccount } from "@/api/profile";
+import { updateProfile, deleteAccount, deleteProfilePhoto, getProfilePhoto, uploadProfilePhoto } from "@/api/profile";
 import type { Profile } from "@/api/profile/types";
 import { getAccountDeletionError, type BlockedOrganization } from "./accountDeletionError";
 
@@ -22,12 +23,116 @@ export function useProfile() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpenState] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteAccountError, setDeleteAccountError] = useState<DeleteAccountError | null>(null);
+  const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [isDeleteProfilePhotoDialogOpen, setIsDeleteProfilePhotoDialogOpen] = useState(false);
+  const [isDeletingProfilePhoto, setIsDeletingProfilePhoto] = useState(false);
+  const [isLoadingProfilePhoto, setIsLoadingProfilePhoto] = useState(false);
+  const [isSavingProfilePhoto, setIsSavingProfilePhoto] = useState(false);
+  const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null);
+  const profilePhotoPreviewUrl = useRef<string | null>(null);
+
+  const updateProfilePhotoPreview = (file: File | null) => {
+    if (profilePhotoPreviewUrl.current) {
+      URL.revokeObjectURL(profilePhotoPreviewUrl.current);
+    }
+
+    const previewUrl = file ? URL.createObjectURL(file) : null;
+
+    profilePhotoPreviewUrl.current = previewUrl;
+    setProfilePhotoPreview(previewUrl);
+  };
+
+  const onDrop = (files: File[]) => {
+    const file = files[0] ?? null;
+
+    setProfilePhoto(file);
+    updateProfilePhotoPreview(file);
+  };
+
+  const onSaveProfilePhoto = async () => {
+    if (!profilePhoto || isSavingProfilePhoto) return;
+
+    setIsSavingProfilePhoto(true);
+
+    try {
+      const { fileKey, photoUrl } = await uploadProfilePhoto(profilePhoto);
+
+      saveProfilePhotoToStore(fileKey, photoUrl);
+      setProfile((currentProfile) =>
+        currentProfile ? { ...currentProfile, fileKey } : currentProfile,
+      );
+      toast.success("Foto salva com sucesso!");
+    } catch (error) {
+      toast.error("Erro ao enviar foto do perfil");
+
+      console.log(error);
+    } finally {
+      setIsSavingProfilePhoto(false);
+    }
+  };
+
+  const onRemoveProfilePhoto = () => {
+    setProfilePhoto(null);
+    updateProfilePhotoPreview(null);
+  };
+
+  useEffect(
+    () => () => {
+      if (profilePhotoPreviewUrl.current) {
+        URL.revokeObjectURL(profilePhotoPreviewUrl.current);
+      }
+    },
+    [],
+  );
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: { "image/*": [] },
+    maxFiles: 1,
+    maxSize: 5 * 1024 * 1024,
+    onDropRejected: () => toast.error("Escolha uma imagem de até 5 MB"),
+  });
 
   const authUser = useAuthStore((state) => state.user);
   const organizations = useAuthStore((state) => state.organizations);
   const setUser = useAuthStore((state) => state.setUser);
+  const saveProfilePhotoToStore = useAuthStore((state) => state.setProfilePhoto);
+  const clearProfilePhotoFromStore = useAuthStore((state) => state.clearProfilePhoto);
   const setSelectedOrganization = useAuthStore((state) => state.setSelectedOrganization);
   const logout = useAuthStore((state) => state.logout);
+
+  const onProfilePhotoPreviewError = () => {
+    setIsLoadingProfilePhoto(false);
+    updateProfilePhotoPreview(null);
+    clearProfilePhotoFromStore();
+  };
+
+  const onProfilePhotoPreviewLoad = () => setIsLoadingProfilePhoto(false);
+
+  const onConfirmDeleteProfilePhoto = async () => {
+    if (!profile?.fileKey || isDeletingProfilePhoto) return;
+
+    setIsDeletingProfilePhoto(true);
+
+    try {
+      await deleteProfilePhoto();
+
+      setProfilePhoto(null);
+      updateProfilePhotoPreview(null);
+      clearProfilePhotoFromStore();
+      setProfile((currentProfile) =>
+        currentProfile ? { ...currentProfile, fileKey: null } : currentProfile,
+      );
+
+      setIsDeleteProfilePhotoDialogOpen(false);
+      toast.success("Foto do perfil excluída com sucesso!");
+    } catch (error) {
+      toast.error("Erro ao excluir foto do perfil");
+      console.log(error);
+    } finally {
+      setIsDeletingProfilePhoto(false);
+    }
+  };
 
   useEffect(() => {
     async function fetchProfile() {
@@ -35,6 +140,27 @@ export function useProfile() {
         const data = await me();
 
         setProfile(data);
+
+        if (data.fileKey) {
+          setIsLoadingProfilePhoto(true);
+
+          try {
+            const photo = await getProfilePhoto();
+
+            if (photo?.fileKey === data.fileKey) {
+              saveProfilePhotoToStore(photo.fileKey, photo.signedUrl);
+            } else {
+              clearProfilePhotoFromStore();
+              setIsLoadingProfilePhoto(false);
+            }
+          } catch (error) {
+            console.log(error);
+            setIsLoadingProfilePhoto(false);
+          }
+        } else {
+          clearProfilePhotoFromStore();
+          setIsLoadingProfilePhoto(false);
+        }
       } catch (error) {
         toast.error("Erro ao carregar perfil");
 
@@ -45,7 +171,7 @@ export function useProfile() {
     }
 
     fetchProfile();
-  }, []);
+  }, [clearProfilePhotoFromStore, saveProfilePhotoToStore]);
 
   const onSubmitName = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -173,6 +299,22 @@ export function useProfile() {
 
   return {
     profile,
+    hasSavedProfilePhoto: Boolean(profile?.fileKey),
+    profilePhoto,
+    profilePhotoPreview: profilePhotoPreview ?? authUser?.avatar ?? null,
+    isLoadingProfilePhoto,
+    onProfilePhotoPreviewError,
+    onProfilePhotoPreviewLoad,
+    isSavingProfilePhoto,
+    isDeleteProfilePhotoDialogOpen,
+    isDeletingProfilePhoto,
+    setIsDeleteProfilePhotoDialogOpen,
+    onSaveProfilePhoto,
+    onRemoveProfilePhoto,
+    onConfirmDeleteProfilePhoto,
+    getRootProps,
+    getInputProps,
+    isDragActive,
     isLoading,
     isSavingName,
     isSavingPassword,

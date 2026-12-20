@@ -5,6 +5,7 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { FeedbackCard } from "./feedback-card";
 import type { Feedback, FeedbackStatus } from "@/api/feedback/types";
+import type { OrganizationMember } from "@/api/members/types";
 
 interface FeedbackColumnProps {
   status: FeedbackStatus;
@@ -12,6 +13,7 @@ interface FeedbackColumnProps {
   icon: React.ReactNode;
   accent: string;
   feedbacks: Feedback[];
+  members: OrganizationMember[];
   onOpenFeedback: (feedback: Feedback) => void;
 }
 
@@ -21,6 +23,7 @@ export function FeedbackColumn({
   icon,
   accent,
   feedbacks,
+  members,
   onOpenFeedback,
 }: FeedbackColumnProps) {
   const { ref, isDropTarget } = useDroppable({
@@ -59,6 +62,7 @@ export function FeedbackColumn({
           <FeedbackCard
             key={feedback.id}
             feedback={feedback}
+            members={members}
             status={status}
             index={index}
             onOpen={onOpenFeedback}

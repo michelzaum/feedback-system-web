@@ -2,6 +2,7 @@ import { CalendarDays, UserRound } from "lucide-react";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { cn } from "cn";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   CardContent,
   CardFooter,
@@ -9,15 +10,18 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Feedback, FeedbackStatus } from "@/api/feedback/types";
+import type { OrganizationMember } from "@/api/members/types";
 
 interface FeedbackCardProps {
   feedback: Feedback;
+  members: OrganizationMember[];
   status: FeedbackStatus;
   index: number;
   onOpen: (feedback: Feedback) => void;
 }
 
-export function FeedbackCard({ feedback, status, index, onOpen }: FeedbackCardProps) {
+export function FeedbackCard({ feedback, members, status, index, onOpen }: FeedbackCardProps) {
+  const assignee = members.find((member) => member.id === feedback.assignee?.id);
   const { ref, isDragging } = useSortable({
     id: feedback.id,
     index,
@@ -64,7 +68,12 @@ export function FeedbackCard({ feedback, status, index, onOpen }: FeedbackCardPr
               title={feedback.assignee.name}
               className="flex min-w-0 max-w-32 items-center gap-1.5 text-xs"
             >
-              <UserRound className="size-3.5 shrink-0" aria-hidden="true" />
+              <Avatar className="size-6">
+                {assignee?.profilePhotoUrl && <AvatarImage src={assignee.profilePhotoUrl} alt={feedback.assignee.name} />}
+                <AvatarFallback className="text-[10px]">
+                  {feedback.assignee.name.charAt(0).toLocaleUpperCase() || <UserRound className="size-3" />}
+                </AvatarFallback>
+              </Avatar>
               <span className="truncate">{feedback.assignee.name}</span>
             </span>
           )}
