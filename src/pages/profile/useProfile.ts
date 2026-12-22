@@ -61,6 +61,9 @@ export function useProfile() {
       setProfile((currentProfile) =>
         currentProfile ? { ...currentProfile, fileKey } : currentProfile,
       );
+      setProfilePhoto(null);
+      updateProfilePhotoPreview(null);
+
       toast.success("Foto salva com sucesso!");
     } catch (error) {
       toast.error("Erro ao enviar foto do perfil");
